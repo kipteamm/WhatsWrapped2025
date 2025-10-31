@@ -1,0 +1,2 @@
+- `npm run dev` for dev server
+- `npm run build` for prod

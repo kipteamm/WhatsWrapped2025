@@ -1,0 +1,16 @@
+{
+    "name": "whatswrapped2025",
+    "version": "1.0.0",
+    "description": "",
+    "license": "ISC",
+    "author": "",
+    "type": "commonjs",
+    "main": "index.js",
+    "scripts": {
+        "dev": "esbuild src/js/main.ts --bundle --sourcemap --outdir=dist --servedir=dist --watch",
+        "build": "node build.js"
+    },
+    "devDependencies": {
+        "esbuild": "^0.24.2"
+    }
+}
