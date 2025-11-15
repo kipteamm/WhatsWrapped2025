@@ -24,6 +24,7 @@ await build({
     outdir: "dist",
     entryNames: `[name].${version}`,
     loader: { ".png": "file", ".svg": "file" },
+    globalName: "w"
 });
 
 

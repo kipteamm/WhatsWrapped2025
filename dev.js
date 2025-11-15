@@ -15,19 +15,20 @@ const cssFiles = readdirSync(cssDir)
     .filter(f => f.endsWith(".css"))
     .map(f => join(cssDir, f));
 
+
 const ctx = await esbuild.context({
     entryPoints: [...tsFiles, ...cssFiles],
     bundle: true,
     sourcemap: true,
-    outdir: "dist",
+    outdir: "dist"
 });
 
 await ctx.watch();
 
-const { host, port } = await ctx.serve({
-    servedir: "dist",
-    port: 5511
+const { _, port } = await ctx.serve({
+    servedir: ".",
+    port: 5511,
 });
 
 
-console.log(`⚡ Server running at http://127.0.0.1:${port}`);
+console.log(`Server running at http://127.0.0.1:${port}`);
