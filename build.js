@@ -1,16 +1,16 @@
-import { build } from "esbuild";
 import { readdirSync, readFileSync, writeFileSync } from "fs";
+import { build } from "esbuild";
 import { join } from "path";
 
 
 const version = Date.now().toString();
-const jsDir = "src/js";
+const tsDir = "src/ts";
 const cssDir = "src/css";
 
 
-const jsFiles = readdirSync(jsDir)
+const tsFiles = readdirSync(tsDir)
     .filter(f => f.endsWith(".ts"))
-    .map(f => join(jsDir, f));
+    .map(f => join(tsDir, f));
 
 const cssFiles = readdirSync(cssDir)
     .filter(f => f.endsWith(".css"))
@@ -18,7 +18,7 @@ const cssFiles = readdirSync(cssDir)
 
 
 await build({
-    entryPoints: [...jsFiles, ...cssFiles],
+    entryPoints: [...tsFiles, ...cssFiles],
     bundle: true,
     minify: true,
     outdir: "dist",
@@ -31,5 +31,5 @@ let html = readFileSync("src/index.html", "utf8");
 html = html
     .replace(/\.js"/g, `.${version}.js"`)
     .replace(/\.css"/g, `.${version}.css"`);
-    
+
 writeFileSync("dist/index.html", html);

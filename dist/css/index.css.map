@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/css/index.css"],
+  "sourcesContent": [".progress-bar {\r\n    width: 100%;\r\n    height: 15px;\r\n    background-color: #075e54;\r\n    border: 3px solid black;\r\n    border-radius: 50px;\r\n}\r\n\r\n.progress {\r\n    height: 100%;\r\n    border-radius: 50px;\r\n    background: repeating-linear-gradient(45deg, var(--bg-sec), var(--bg-sec) 10px, var(--bg) 10px, var(--bg) 15px);\r\n}"],
+  "mappings": ";AAAA,CAAC;AACG,SAAO;AACP,UAAQ;AACR,oBAAkB;AAClB,UAAQ,IAAI,MAAM;AAClB,iBAAe;AACnB;AAEA,CAAC;AACG,UAAQ;AACR,iBAAe;AACf;AAAA,IAAY;AAAA,MAA0B,KAAK;AAAA,MAAE,IAAI,SAAS;AAAA,MAAE,IAAI,UAAU,IAAI;AAAA,MAAE,IAAI,MAAM,IAAI;AAAA,MAAE,IAAI,MAAM;AAC9G;",
+  "names": []
+}
