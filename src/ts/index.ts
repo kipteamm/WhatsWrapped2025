@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 
 
-async function parseInput(input: HTMLInputElement | null) {
+async function parseInput(input: HTMLInputElement | null): Promise<void> {
     if (!input) return;
 
     const label = document.getElementById("label")!;
@@ -14,7 +14,7 @@ async function parseInput(input: HTMLInputElement | null) {
 
         if (fileType === "txt") {
             const reader = new FileReader();
-            reader.onload = event => parseMessages(event.target!.result as string);
+            reader.onload = event => window.splitLines(event.target!.result as string);
             reader.onerror = error => {
                 console.error("Error reading file:", error);
                 alert("Error reading .txt file.");
@@ -35,7 +35,7 @@ async function parseInput(input: HTMLInputElement | null) {
             if (!txtFile) throw new Error("Could not access .txt file in the archive.");
 
             const txtContent = await txtFile.async("text");
-            parseMessages(txtContent);
+            window.splitLines(txtContent);
             return;
         } 
         
