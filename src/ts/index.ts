@@ -1,6 +1,5 @@
 import JSZip from 'jszip';
 
-
 async function parseInput(input: HTMLInputElement | null): Promise<void> {
     if (!input) return;
 

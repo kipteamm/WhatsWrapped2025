@@ -1,6 +1,6 @@
 const NEW_LINES = /(?:\r\n|\r|\n)/;
-const DATE_REGEX = /\[?(\d{1,4}[-/.\s]\d{1,2}[\-/.\s]\d{1,4})\]?/;
-const TIME_REGEX = /((?:\d{1,2}[.-:\s]\d{1,2}(?:[.-:\s]\d{1,2})?)|(?:\d{1,2}(?:AM|PM|am|pm)))/;
+const DATE_REGEX = /\[?(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})\]?/;
+const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}(?:AM|PM|am|pm)))/;
 const AUTHOR_REGEX = /(.+?):/;
 const MESSAGE_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
 const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source
@@ -12,7 +12,7 @@ interface DateTriplet {
     date_2: number;
 };
 
-interface Message extends DateTriplet {
+interface RawMessage extends DateTriplet {
     time: string;
     author: string;
     content: string;
@@ -21,7 +21,7 @@ interface Message extends DateTriplet {
 
 function splitLines(raw: string): void {
     const lines = raw.split(NEW_LINES);
-    const messages: Message[] = [];
+    const messages: RawMessage[] = [];
 
     for (const line of lines) {
         const match = line.match(MESSAGE_REGEX);
@@ -50,10 +50,11 @@ function splitLines(raw: string): void {
             "date_2": parseInt(dateParts[2]),
             "time": time,
             "author": author,
-            "content": content,
+            "content": content.trim(),
         });
     }
 
+    // messages.push({"date_0": 0, "date_1": 0, "date_2": 0, "time": "0", "author": ":WhatsApp:", "content": ""});
     window.parseMessages(messages);
 }
 
@@ -70,7 +71,7 @@ function determineFormat(dates: Set<DateTriplet>): number[] {
         if (day < 1 || day > 31) return false;
         if (year < 0) return false;
         if (year < 100) return true;
-        if (year >= 1000 && year <= 9999) return true; 
+        if (year >= 1000) return true; 
         return false;
     }
 
@@ -93,16 +94,45 @@ function determineFormat(dates: Set<DateTriplet>): number[] {
     return formats[bestIndex];
 }
 
-function parseMessages(messages: Message[]): void {
+function parseMessages(messages: RawMessage[]): void {
     const [dayIndex, monthIndex, yearIndex] = determineFormat(
         new Set<DateTriplet>(
             messages.map(({ date_0, date_1, date_2 }) => ({ date_0, date_1, date_2 }))
         )
     );
 
-    console.log(dayIndex, monthIndex, yearIndex);
+    let data: Data = {
+        mpa: {}, apa: {}, mla: {}, ppa: {}, ica: {}, wca: {}, lpa: {}, hrs: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0}, dys: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}, mts: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, 
+        //@ts-ignore
+        mmd: [null, 0],
+        //@ts-ignore
+        str: [null, 0],
+        dpy: {}, 
+        //@ts-ignore
+        lce: [null, null, 0],
+        fca: {}, mfw: {}, mfe: {}, epa: {}, dbt: {}, lur: {}
+    };
+
+    for (const message of messages) {
+        const time = message.time.split(/[-.:\s]/);
+        //@ts-ignore
+        let year = message[`date_${yearIndex}`];
+
+        window.analyzeMessage(message, new Date(
+            year < 2000? year + 2000: year, 
+            //@ts-ignore
+            message[`date_${monthIndex}`] - 1, 
+            //@ts-ignore
+            message[`date_${dayIndex}`],
+            parseInt(time[0]),
+            parseInt(time[1]),
+            parseInt(time[2]) | 0,
+        ), data);
+    }
+
+    console.log(data);
+    console.log(data.mfw[Object.keys(data.mfw)[0]]);
 }
 
-//@ts-ignore
 window.splitLines = (raw: string) => splitLines(raw);
-window.parseMessages = (messages: Message[]) => parseMessages(messages);
+window.parseMessages = (messages: RawMessage[]) => parseMessages(messages);

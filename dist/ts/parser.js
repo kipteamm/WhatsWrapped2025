@@ -1,8 +1,8 @@
 (() => {
   // src/ts/parser.ts
   var NEW_LINES = /(?:\r\n|\r|\n)/;
-  var DATE_REGEX = /\[?(\d{1,4}[-/.\s]\d{1,2}[\-/.\s]\d{1,4})\]?/;
-  var TIME_REGEX = /((?:\d{1,2}[.-:\s]\d{1,2}(?:[.-:\s]\d{1,2})?)|(?:\d{1,2}(?:AM|PM|am|pm)))/;
+  var DATE_REGEX = /\[?(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})\]?/;
+  var TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}(?:AM|PM|am|pm)))/;
   var AUTHOR_REGEX = /(.+?):/;
   var MESSAGE_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
   var SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source;
@@ -32,7 +32,7 @@
         "date_2": parseInt(dateParts[2]),
         "time": time,
         "author": author,
-        "content": content
+        "content": content.trim()
       });
     }
     window.parseMessages(messages);
@@ -51,7 +51,7 @@
       if (day < 1 || day > 31) return false;
       if (year < 0) return false;
       if (year < 100) return true;
-      if (year >= 1e3 && year <= 9999) return true;
+      if (year >= 1e3) return true;
       return false;
     }
     const scores = formats.map(([d, m, y]) => {
@@ -74,7 +74,47 @@
         messages.map(({ date_0, date_1, date_2 }) => ({ date_0, date_1, date_2 }))
       )
     );
-    console.log(dayIndex, monthIndex, yearIndex);
+    let data = {
+      mpa: {},
+      apa: {},
+      mla: {},
+      ppa: {},
+      ica: {},
+      wca: {},
+      lpa: {},
+      hrs: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0 },
+      dys: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      mts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0 },
+      //@ts-ignore
+      mmd: [null, 0],
+      //@ts-ignore
+      str: [null, 0],
+      dpy: {},
+      //@ts-ignore
+      lce: [null, null, 0],
+      fca: {},
+      mfw: {},
+      mfe: {},
+      epa: {},
+      dbt: {},
+      lur: {}
+    };
+    for (const message of messages) {
+      const time = message.time.split(/[-.:\s]/);
+      let year = message[`date_${yearIndex}`];
+      window.analyzeMessage(message, new Date(
+        year < 2e3 ? year + 2e3 : year,
+        //@ts-ignore
+        message[`date_${monthIndex}`] - 1,
+        //@ts-ignore
+        message[`date_${dayIndex}`],
+        parseInt(time[0]),
+        parseInt(time[1]),
+        parseInt(time[2]) | 0
+      ), data);
+    }
+    console.log(data);
+    console.log(data.mfw[Object.keys(data.mfw)[0]]);
   }
   window.splitLines = (raw) => splitLines(raw);
   window.parseMessages = (messages) => parseMessages(messages);
