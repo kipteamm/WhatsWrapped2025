@@ -32,11 +32,9 @@
         "date_2": parseInt(dateParts[2]),
         "time": time,
         "author": author,
-        "content": content.trim(),
-        "isLast": false
+        "content": content.trim()
       });
     }
-    messages[messages.length - 1].isLast = true;
     window.parseMessages(messages);
   }
   function determineFormat(dates) {
@@ -98,7 +96,7 @@
       mfw: {},
       mfe: {},
       epa: {},
-      dbt: {},
+      dtm: {},
       lur: {}
     };
     for (const message of messages) {
@@ -115,6 +113,7 @@
         parseInt(time[2]) | 0
       ), data);
     }
+    window.finalizeAnalysis(data);
     console.log(data);
     console.log(data.mfw[Object.keys(data.mfw)[0]]);
   }

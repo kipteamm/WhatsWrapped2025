@@ -16,7 +16,6 @@ interface RawMessage extends DateTriplet {
     time: string;
     author: string;
     content: string;
-    isLast: boolean;
 }
 
 
@@ -51,12 +50,10 @@ function splitLines(raw: string): void {
             "date_2": parseInt(dateParts[2]),
             "time": time,
             "author": author,
-            "content": content.trim(),
-            "isLast": false
+            "content": content.trim()
         });
     }
 
-    messages[messages.length - 1].isLast = true;
     window.parseMessages(messages);
 }
 
@@ -112,7 +109,7 @@ function parseMessages(messages: RawMessage[]): void {
         dpy: {}, 
         //@ts-ignore
         lce: [null, null, 0],
-        fca: {}, mfw: {}, mfe: {}, epa: {}, dbt: {}, lur: {}
+        fca: {}, mfw: {}, mfe: {}, epa: {}, dtm: {}, lur: {}
     };
 
     for (const message of messages) {
@@ -131,6 +128,8 @@ function parseMessages(messages: RawMessage[]): void {
             parseInt(time[2]) | 0,
         ), data);
     }
+
+    window.finalizeAnalysis(data);
 
     console.log(data);
     console.log(data.mfw[Object.keys(data.mfw)[0]]);
