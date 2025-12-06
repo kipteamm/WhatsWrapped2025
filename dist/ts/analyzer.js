@@ -52,7 +52,7 @@
       }
     }
     if (!conversationStart) conversationStart = date;
-    if (!lastProcessed || date.getTime() - lastProcessed.getTime() > 40 * 6e4) {
+    if (!lastProcessed || date.getTime() - lastProcessed.getTime() > 60 * 6e4) {
       if (conversationMessages > data.lce[2]) data.lce = [conversationStart, lastProcessed, conversationMessages];
       conversationStart = date;
       conversationMessages = 0;
@@ -67,6 +67,11 @@
       }
       currentChain = 0;
       doubleTexts = 1;
+      if (!data.rsa[message.author]) data.rsa[message.author] = {};
+      if (!data.rsa[message.author][lastAuthor]) data.rsa[message.author][lastAuthor] = [];
+      data.rsa[message.author][lastAuthor].push(Math.abs(date.getTime() - lastProcessed.getTime()));
+      if (!data.tcp[message.author]) data.tcp[message.author] = {};
+      data.tcp[message.author][lastAuthor] = (data.tcp[message.author][lastAuthor] || 0) + 1;
     }
     if (!lastAuthor || lastAuthor !== message.author) {
       lastAuthor = message.author;
@@ -82,10 +87,12 @@
     lastProcessed = date;
     conversationMessages++;
     currentMessages++;
+    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
+    if (!data.ahs[message.author]) data.ahs[message.author] = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0 };
+    data.ahs[message.author][date.getHours()]++;
     data.hrs[date.getHours()]++;
     data.dys[date.getDay()]++;
     data.mts[date.getMonth()]++;
-    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
     if (!shouldProcessMessage) return;
     const messageParts = message.content.split(/(<.*>)/);
     let content = "";
@@ -112,17 +119,20 @@
     data.wca[message.author] = (data.wca[message.author] || 0) + +weirdCaps;
     if (!data.lpa[message.author]) data.lpa[message.author] = [date, 0];
     if (data.lpa[message.author][1] < content.length) data.lpa[message.author] = [date, content.length];
+    if (!data.wua[message.author]) data.wua[message.author] = {};
+    if (!data.eua[message.author]) data.eua[message.author] = {};
     for (const word of content.toLowerCase().split(/\s/)) {
       if (VOWELS.some((condition) => word.includes(condition)) && word.length < 4) continue;
       const emojis = [...word.matchAll(EMOJIS)];
       emojis.forEach((match) => {
-        data.mfe[match[0]] = (data.mfe[match[0]] || 0) + 1;
-        data.epa[message.author] = (data.epa[message.author] || 0) + 1;
+        data.eua[message.author][match[0]] = (data.eua[message.author][match[0]] || 0) + 1;
+        data.teu[match[0]] = (data.teu[match[0]] || 0) + 1;
       });
       const cleanedWord = word.replace(/[^\w]/g, "");
       if (!cleanedWord) continue;
       if (!isNaN(cleanedWord)) continue;
-      data.mfw[cleanedWord] = (data.mfw[cleanedWord] || 0) + 1;
+      data.wua[message.author][cleanedWord] = (data.wua[message.author][cleanedWord] || 0) + 1;
+      data.twu[cleanedWord] = (data.twu[cleanedWord] || 0) + 1;
     }
   }
   window.finalizeAnalysis = (data) => {

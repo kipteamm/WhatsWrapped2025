@@ -101,7 +101,7 @@ function parseMessages(messages: RawMessage[]): void {
     );
 
     let data: Data = {
-        mpa: {}, apa: {}, mla: {}, ppa: {}, ica: {}, wca: {}, lpa: {}, hrs: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0}, dys: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}, mts: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, 
+        mpa: {}, apa: {}, mla: {}, ppa: {}, ica: {}, wca: {}, lpa: {}, ahs: {}, hrs: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0}, dys: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}, mts: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, 
         //@ts-ignore
         mmd: [null, 0],
         //@ts-ignore
@@ -109,7 +109,7 @@ function parseMessages(messages: RawMessage[]): void {
         dpy: {}, 
         //@ts-ignore
         lce: [null, null, 0],
-        fca: {}, mfw: {}, mfe: {}, epa: {}, dtm: {}, lur: {}
+        fca: {}, epa: {}, dtm: {}, lur: {}, rsa: {}, tcp: {}, twu: {}, teu: {}, wua: {}, eua: {}
     };
 
     for (const message of messages) {
@@ -129,10 +129,10 @@ function parseMessages(messages: RawMessage[]): void {
         ), data);
     }
 
+    //@ts-ignore
     window.finalizeAnalysis(data);
 
     console.log(data);
-    console.log(data.mfw[Object.keys(data.mfw)[0]]);
 }
 
 window.splitLines = (raw: string) => splitLines(raw);
