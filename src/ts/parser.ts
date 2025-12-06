@@ -109,14 +109,15 @@ function parseMessages(messages: RawMessage[]): void {
         dpy: {}, 
         //@ts-ignore
         lce: [null, null, 0],
-        fca: {}, epa: {}, dtm: {}, lur: {}, rsa: {}, tcp: {}, twu: {}, teu: {}, wua: {}, eua: {}
+        fca: {}, dtm: {}, lur: {}, rsa: {}, tcp: {}, twu: {}, teu: {}, wua: {}, eua: {}
     };
 
     for (const message of messages) {
         const time = message.time.split(/[-.:\s]/);
         //@ts-ignore
         let year = message[`date_${yearIndex}`];
-
+        
+        //@ts-ignore
         window.analyzeMessage(message, new Date(
             year < 2000? year + 2000: year, 
             //@ts-ignore

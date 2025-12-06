@@ -18,10 +18,19 @@ const cssFiles = readdirSync(cssDir)
 
 
 await build({
-    entryPoints: [...tsFiles, ...cssFiles],
+    entryPoints: tsFiles,
     bundle: true,
     minify: true,
-    outdir: "dist",
+    outdir: "dist/ts",
+    entryNames: `[name].${version}`,
+    loader: { ".png": "file", ".svg": "file" },
+    globalName: "w"
+});
+await build({
+    entryPoints: cssFiles,
+    bundle: true,
+    minify: true,
+    outdir: "dist/css",
     entryNames: `[name].${version}`,
     loader: { ".png": "file", ".svg": "file" },
     globalName: "w"
