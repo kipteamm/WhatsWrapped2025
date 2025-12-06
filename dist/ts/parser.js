@@ -32,9 +32,11 @@
         "date_2": parseInt(dateParts[2]),
         "time": time,
         "author": author,
-        "content": content.trim()
+        "content": content.trim(),
+        "isLast": false
       });
     }
+    messages[messages.length - 1].isLast = true;
     window.parseMessages(messages);
   }
   function determineFormat(dates) {

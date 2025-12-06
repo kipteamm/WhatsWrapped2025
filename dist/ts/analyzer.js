@@ -25,13 +25,14 @@
   var streak = 0;
   var conversationStart = null;
   var conversationMessages = 0;
-  var doubleTexts = 1;
+  var doubleTexts = 0;
   var lastAuthor = null;
   function analyzeMessage(message, date, data) {
     if (message.author === ":WhatsApp:") return;
     const lowerMessage = message.content.toLowerCase();
-    if (isDeleted(lowerMessage)) return;
-    if (isPoll(lowerMessage)) return;
+    let shouldProcessMessage = true;
+    shouldProcessMessage = isDeleted(lowerMessage);
+    shouldProcessMessage = isPoll(lowerMessage);
     const newDay = !lastProcessed || !sameDay(lastProcessed, date);
     if (newDay) {
       if (currentMessages > data.mmd[1]) data.mmd = [lastProcessed, currentMessages];
@@ -56,18 +57,21 @@
       data.fca[message.author] = (data.fca[message.author] || 0) + 1;
     }
     lastProcessed = date;
-    if (!lastAuthor || lastAuthor !== message.author) {
-      data.dbt[message.author] = doubleTexts;
-      if (doubleTexts > (data.lur[message.author] || [0])[1]) data.lur[message.author] = [date, doubleTexts];
-      lastAuthor = message.author;
-      doubleTexts = 1;
-    }
     conversationMessages++;
     currentMessages++;
     doubleTexts++;
     data.hrs[date.getHours()]++;
     data.dys[date.getDay()]++;
     data.mts[date.getMonth()]++;
+    if (!lastAuthor) lastAuthor = message.author;
+    if (lastAuthor !== message.author || message.isLast) {
+      data.dbt[lastAuthor] = (data.dbt[lastAuthor] || 0) + doubleTexts;
+      if (doubleTexts > (data.lur[lastAuthor] || [0, 0])[1]) data.lur[lastAuthor] = [date, doubleTexts];
+      lastAuthor = message.author;
+      doubleTexts = 0;
+    }
+    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
+    if (!shouldProcessMessage) return;
     const messageParts = message.content.split(/(<.*>)/);
     let content = "";
     let action;
@@ -83,7 +87,6 @@
       }
       content += part;
     }
-    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
     data.mla[message.author] = (data.mla[message.author] || 0) + content.length;
     const punc = content.match(PUNCTUATION);
     data.ppa[message.author] = (data.ppa[message.author] || 0) + (punc?.length || 0);

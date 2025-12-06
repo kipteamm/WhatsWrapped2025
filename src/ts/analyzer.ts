@@ -62,7 +62,7 @@ let streak = 0;
 let conversationStart: Date | null = null;
 let conversationMessages = 0;
 
-let doubleTexts = 1;
+let doubleTexts = 0;
 let lastAuthor: string | null = null;
 
 function analyzeMessage(message: RawMessage, date: Date, data: Data) {
@@ -70,8 +70,9 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
     if (message.author === ":WhatsApp:") return;
     const lowerMessage = message.content.toLowerCase();
 
-    if (isDeleted(lowerMessage)) return;
-    if (isPoll(lowerMessage)) return;
+    let shouldProcessMessage = true;
+    shouldProcessMessage = isDeleted(lowerMessage);
+    shouldProcessMessage = isPoll(lowerMessage);
 
     // Do day continuation checks
     const newDay = !lastProcessed || !sameDay(lastProcessed, date);
@@ -106,14 +107,6 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
     
     lastProcessed = date;
 
-    if (!lastAuthor || lastAuthor !== message.author) {
-        data.dbt[message.author] = doubleTexts;
-        if (doubleTexts > (data.lur[message.author] || [0])[1]) data.lur[message.author] = [date, doubleTexts];
-
-        lastAuthor = message.author;
-        doubleTexts = 1;
-    }
-
     // Activity statistics
     conversationMessages++;
     currentMessages++;
@@ -123,7 +116,21 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
     data.dys[date.getDay()]++;
     data.mts[date.getMonth()]++;
 
+    // Check double texting
+    if (!lastAuthor) lastAuthor = message.author;
+    if (lastAuthor !== message.author || message.isLast) {
+        data.dbt[lastAuthor] = (data.dbt[lastAuthor] || 0) + doubleTexts;
+        if (doubleTexts > (data.lur[lastAuthor] || [0, 0])[1]) data.lur[lastAuthor] = [date, doubleTexts];
+        
+        lastAuthor = message.author;
+        doubleTexts = 0;
+    }
+
+    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
+
     // Process message content
+    if (!shouldProcessMessage) return;
+
     const messageParts = message.content.split(/(<.*>)/);//.map(i => i.trim()).filter(i => i);
     let content = "";
     let action;
@@ -145,11 +152,9 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
         content += part;
     }
 
-    // General statistics
-    data.mpa[message.author] = (data.mpa[message.author] || 0) + 1;
+    // Message statistics
     data.mla[message.author] = (data.mla[message.author] || 0) + content.length;
 
-    // Message statistics
     const punc = content.match(PUNCTUATION);
     data.ppa[message.author] = (data.ppa[message.author] || 0) + (punc?.length || 0);
     data.ica[message.author] = (data.ica[message.author] || 0) + +(content[0] >= "A" && content[0] <= "Z");

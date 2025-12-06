@@ -16,6 +16,7 @@ interface RawMessage extends DateTriplet {
     time: string;
     author: string;
     content: string;
+    isLast: boolean;
 }
 
 
@@ -51,10 +52,11 @@ function splitLines(raw: string): void {
             "time": time,
             "author": author,
             "content": content.trim(),
+            "isLast": false
         });
     }
 
-    // messages.push({"date_0": 0, "date_1": 0, "date_2": 0, "time": "0", "author": ":WhatsApp:", "content": ""});
+    messages[messages.length - 1].isLast = true;
     window.parseMessages(messages);
 }
 
