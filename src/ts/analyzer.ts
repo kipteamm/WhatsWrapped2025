@@ -12,6 +12,7 @@ interface Data {
     wca: Record<string, number>, // Messages with weird caps per author (used to determine author age)
     lpa: Record<string, [Date, number]>, // Longest message per author
     ahs: Record<string, Record<number, number>>, // Author activity per hour
+    ads: Record<string, Record<number, number>>, // Author activity per day
     hrs: Record<number, number>, // Activity per hour 
     dys: Record<number, number>, // Activity per day
     mts: Record<number, number>, // Activity per month
@@ -163,11 +164,18 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
         ahsAuth = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0};
         data.ahs[author] = ahsAuth;
     }
+    let adsAuth = data.ads[author];
+    if (!adsAuth) {
+        adsAuth = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0};
+        data.ads[author] = adsAuth;
+    }
     
     const hour = date.getHours();
+    const day = date.getDay();
     ahsAuth[hour]++;
+    adsAuth[day]++;
     data.hrs[hour]++;
-    data.dys[date.getDay()]++;
+    data.dys[day]++;
     data.mts[date.getMonth()]++;
 
     // Content analysis
