@@ -202,6 +202,7 @@ function analyzeMessage(message: RawMessage, date: Date, data: Data) {
     }
     
     if (!content) {
+        currentMessages--;
         currentChain--; 
         return; 
     }

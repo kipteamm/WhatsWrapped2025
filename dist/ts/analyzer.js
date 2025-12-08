@@ -132,6 +132,7 @@
       content += part;
     }
     if (!content) {
+      currentMessages--;
       currentChain--;
       return;
     }
