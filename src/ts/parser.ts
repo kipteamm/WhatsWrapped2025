@@ -1,8 +1,8 @@
 const NEW_LINES = /(?:\r\n|\r|\n)/;
-const DATE_REGEX = /\[?(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})\]?/;
-const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}(?:AM|PM|am|pm)))/;
+const DATE_REGEX = /(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})/;
+const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}[-.:\s]\d{1,2}[-.:\s]?\d{0,2}(?:AM|PM|am|pm)))/;
 const AUTHOR_REGEX = /(.+?):/;
-const MESSAGE_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
+const MESSAGE_REGEX = /^[\u200e|\u200f]?\[?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s\]?[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
 const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source
 
 
@@ -54,6 +54,7 @@ function splitLines(raw: string): void {
         });
     }
 
+    console.log(MESSAGE_REGEX);
     window.parseMessages(messages);
 }
 
