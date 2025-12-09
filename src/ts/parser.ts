@@ -1,7 +1,7 @@
 const NEW_LINES = /(?:\r\n|\r|\n)/;
-const DATE_REGEX = /(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})/;
+const DATE_REGEX = /(\d{1,4}[-/.\s]\s?\d{1,2}[-/.\s]\s?\d{1,4})/;
 const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}[-.:\s]\d{1,2}[-.:\s]?\d{0,2}(?:AM|PM|am|pm)))/;
-const AUTHOR_REGEX = /(.+?):/;
+const AUTHOR_REGEX = /(.+?)[:,]/;
 const MESSAGE_REGEX = /^[\u200e|\u200f]?\[?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s\]?[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
 const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source
 
@@ -20,6 +20,8 @@ interface RawMessage extends DateTriplet {
 
 
 function splitLines(raw: string): void {
+    console.log(MESSAGE_REGEX);
+
     const lines = raw.split(NEW_LINES);
     const messages: RawMessage[] = [];
 
@@ -54,7 +56,6 @@ function splitLines(raw: string): void {
         });
     }
 
-    console.log(MESSAGE_REGEX);
     window.parseMessages(messages);
 }
 
@@ -125,9 +126,9 @@ function parseMessages(messages: RawMessage[]): void {
             message[`date_${monthIndex}`] - 1, 
             //@ts-ignore
             message[`date_${dayIndex}`],
-            parseInt(time[0]),
-            parseInt(time[1]),
-            parseInt(time[2]) | 0,
+            parseInt(time[0].trim()),
+            parseInt(time[1].trim()),
+            parseInt((time[2] || "0").trim()),
         ), data);
     }
 

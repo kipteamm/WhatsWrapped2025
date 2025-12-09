@@ -21,7 +21,7 @@
   var lastProcessed = null;
   var currentMessages = 0;
   var streakStart = null;
-  var streak = 0;
+  var streak = 1;
   var conversationStart = null;
   var conversationMessages = 0;
   var doubleTexts = 1;
@@ -32,7 +32,7 @@
     lastProcessed = null;
     currentMessages = 0;
     streakStart = null;
-    streak = 0;
+    streak = 1;
     conversationStart = null;
     conversationMessages = 0;
     doubleTexts = 1;
@@ -42,9 +42,6 @@
   function analyzeMessage(message, date, data) {
     if (message.author === ":WhatsApp:") return;
     const author = message.author;
-    const lowerStart = message.content.substring(0, 30).toLowerCase();
-    if (isPoll(lowerStart)) return;
-    if (isDeleted(lowerStart) || isDeleted(message.content)) return;
     const newDay = !lastProcessed || !sameDay(lastProcessed, date);
     if (newDay) {
       if (currentMessages > data.mmd[1]) data.mmd = [lastProcessed, currentMessages];
@@ -58,7 +55,7 @@
         if (!sameDay(expectedNext, date)) {
           if (data.str[1] < streak) data.str = [streakStart, streak];
           streakStart = date;
-          streak = 0;
+          streak = 1;
         } else streak++;
       }
     }
@@ -117,6 +114,9 @@
     data.hrs[hour]++;
     data.dys[day]++;
     data.mts[date.getMonth()]++;
+    const lowerStart = message.content.substring(0, 30).toLowerCase();
+    if (isPoll(lowerStart)) return;
+    if (isDeleted(lowerStart) || isDeleted(message.content)) return;
     const messageParts = message.content.split(/(<.*>)/);
     let content = "";
     let action;

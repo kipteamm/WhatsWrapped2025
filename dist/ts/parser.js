@@ -1,12 +1,13 @@
 (() => {
   // src/ts/parser.ts
   var NEW_LINES = /(?:\r\n|\r|\n)/;
-  var DATE_REGEX = /(\d{1,4}[-/.\s]\d{1,2}[-/.\s]\d{1,4})/;
+  var DATE_REGEX = /(\d{1,4}[-/.\s]\s?\d{1,2}[-/.\s]\s?\d{1,4})/;
   var TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}[-.:\s]\d{1,2}[-.:\s]?\d{0,2}(?:AM|PM|am|pm)))/;
-  var AUTHOR_REGEX = /(.+?):/;
+  var AUTHOR_REGEX = /(.+?)[:,]/;
   var MESSAGE_REGEX = /^[\u200e|\u200f]?\[?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s\]?[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
   var SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source;
   function splitLines(raw) {
+    console.log(MESSAGE_REGEX);
     const lines = raw.split(NEW_LINES);
     const messages = [];
     for (const line of lines) {
@@ -35,7 +36,6 @@
         "content": content.trim()
       });
     }
-    console.log(MESSAGE_REGEX);
     window.parseMessages(messages);
   }
   function determineFormat(dates) {
@@ -114,9 +114,9 @@
         message[`date_${monthIndex}`] - 1,
         //@ts-ignore
         message[`date_${dayIndex}`],
-        parseInt(time[0]),
-        parseInt(time[1]),
-        parseInt(time[2]) | 0
+        parseInt(time[0].trim()),
+        parseInt(time[1].trim()),
+        parseInt((time[2] || "0").trim())
       ), data);
     }
     window.finalizeAnalysis(data);
