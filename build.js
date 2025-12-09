@@ -39,6 +39,7 @@ await build({
 
 let html = readFileSync("src/index.html", "utf8");
 html = html
+    .replace(/\/dist\//g, "/") 
     .replace(/\.js"/g, `.${version}.js"`)
     .replace(/\.css"/g, `.${version}.css"`);
 

@@ -29,6 +29,7 @@ interface Data {
     teu: Record<string, number>, // Total emoji usage
     wua: Record<string, Record<string, number>>, // Word usage per person
     eua: Record<string, Record<string, number>>, // Emoji usage per person
+    deb: string[] // DEBUG
 }
 
 enum Actions {
@@ -45,6 +46,7 @@ const EDIT_ACTION = ["edited", "bearbeitet"];
 function determineAction(part: string): Actions {
     if (MEDIA_ACTION.some(condition => part.includes(condition))) return Actions.MEDIA;
     if (EDIT_ACTION.some(condition => part.includes(condition))) return Actions.EDIT;
+    unparsed.push(part);
     return Actions.INVALID;
 }
 
@@ -65,6 +67,7 @@ let conversationMessages = 0;
 let doubleTexts = 1;
 let currentChain = 0;
 let lastAuthor: string | null = null;
+let unparsed: string[] = [];
 
 export function resetAnalyzerState() {
     lastProcessed = null;
@@ -270,6 +273,7 @@ window.finalizeAnalysis = (data: Data) => {
         if (!data.dtm[lastAuthor]) data.dtm[lastAuthor] = {};
         data.dtm[lastAuthor][doubleTexts] = (data.dtm[lastAuthor][doubleTexts] || 0) + 1;
     }
+    data.deb = unparsed;
 }
 
 function sameDay(d1: Date, d2: Date): boolean {

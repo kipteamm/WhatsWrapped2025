@@ -134,6 +134,15 @@ function parseMessages(messages: RawMessage[]): void {
     window.finalizeAnalysis(data);
 
     console.log(data);
+
+    const debug = document.getElementById("debug")!;
+    debug.innerHTML = `
+        Total messages: ${Object.values(data.mpa).reduce((a, b) => a + b, 0)}<br>
+        Streak: ${data.str[1]} <br>
+        <br>
+        Could not parse: <br>
+        ${data.deb.join("<br>")}
+    `
 }
 
 window.splitLines = (raw: string) => splitLines(raw);

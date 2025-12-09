@@ -9,6 +9,7 @@
   function determineAction(part) {
     if (MEDIA_ACTION.some((condition) => part.includes(condition))) return 1 /* MEDIA */;
     if (EDIT_ACTION.some((condition) => part.includes(condition))) return 2 /* EDIT */;
+    unparsed.push(part);
     return 0 /* INVALID */;
   }
   function isDeleted(message) {
@@ -26,6 +27,7 @@
   var doubleTexts = 1;
   var currentChain = 0;
   var lastAuthor = null;
+  var unparsed = [];
   function resetAnalyzerState() {
     lastProcessed = null;
     currentMessages = 0;
@@ -179,6 +181,7 @@
       if (!data.dtm[lastAuthor]) data.dtm[lastAuthor] = {};
       data.dtm[lastAuthor][doubleTexts] = (data.dtm[lastAuthor][doubleTexts] || 0) + 1;
     }
+    data.deb = unparsed;
   };
   function sameDay(d1, d2) {
     return d1.getDate() === d2.getDate() && d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
