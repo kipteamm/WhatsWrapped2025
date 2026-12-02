@@ -1,6 +1,8 @@
 import JSZip from 'jszip';
+import { splitLines } from "./parser";
 
-async function parseInput(input: HTMLInputElement | null): Promise<void> {
+
+export async function parseInput(input: HTMLInputElement | null): Promise<void> {
     if (!input) return;
 
     const label = document.getElementById("label")!;
@@ -13,7 +15,7 @@ async function parseInput(input: HTMLInputElement | null): Promise<void> {
 
         if (fileType === "txt") {
             const reader = new FileReader();
-            reader.onload = event => window.splitLines(event.target!.result as string);
+            reader.onload = event => splitLines(event.target!.result as string);
             reader.onerror = error => {
                 console.error("Error reading file:", error);
                 alert("Error reading .txt file.");
@@ -34,7 +36,7 @@ async function parseInput(input: HTMLInputElement | null): Promise<void> {
             if (!txtFile) throw new Error("Could not access .txt file in the archive.");
 
             const txtContent = await txtFile.async("text");
-            window.splitLines(txtContent);
+            splitLines(txtContent);
             return;
         } 
         
@@ -43,6 +45,3 @@ async function parseInput(input: HTMLInputElement | null): Promise<void> {
         alert("Invalid chat export. " + (error as Error).message);
     }
 }
-
-// @ts-ignore
-window.parseInput = (input: HTMLInputElement) => parseInput(input);

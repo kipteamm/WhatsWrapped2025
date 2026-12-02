@@ -1,3 +1,5 @@
+import { analyzeMessage, finalizeAnalysis } from "./analyzer";
+
 const NEW_LINES = /(?:\r\n|\r|\n)/;
 const DATE_REGEX = /(\d{1,4}[-/.\s]\s?\d{1,2}[-/.\s]\s?\d{1,4})/;
 const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}[-.:\s]\d{1,2}[-.:\s]?\d{0,2}(?:AM|PM|am|pm)))/;
@@ -6,20 +8,7 @@ const MESSAGE_REGEX = /^[\u200e|\u200f]?\[?/.source + DATE_REGEX.source + /[,.]?
 const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source
 
 
-interface DateTriplet {
-    date_0: number;
-    date_1: number;
-    date_2: number;
-};
-
-interface RawMessage extends DateTriplet {
-    time: string;
-    author: string;
-    content: string;
-}
-
-
-function splitLines(raw: string): void {
+export function splitLines(raw: string): void {
     console.log(MESSAGE_REGEX);
 
     const lines = raw.split(NEW_LINES);
@@ -56,7 +45,7 @@ function splitLines(raw: string): void {
         });
     }
 
-    window.parseMessages(messages);
+    parseMessages(messages);
 }
 
 
@@ -119,8 +108,7 @@ function parseMessages(messages: RawMessage[]): void {
         //@ts-ignore
         let year = message[`date_${yearIndex}`];
         
-        //@ts-ignore
-        window.analyzeMessage(message, new Date(
+        analyzeMessage(message, new Date(
             year < 2000? year + 2000: year, 
             //@ts-ignore
             message[`date_${monthIndex}`] - 1, 
@@ -132,8 +120,7 @@ function parseMessages(messages: RawMessage[]): void {
         ), data);
     }
 
-    //@ts-ignore
-    window.finalizeAnalysis(data);
+    finalizeAnalysis(data);
 
     console.log(data);
 
@@ -146,6 +133,3 @@ function parseMessages(messages: RawMessage[]): void {
         ${data.deb.join("<br>")}
     `
 }
-
-window.splitLines = (raw: string) => splitLines(raw);
-window.parseMessages = (messages: RawMessage[]) => parseMessages(messages);
