@@ -9,8 +9,6 @@ const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D
 
 
 export function splitLines(raw: string): void {
-    console.log(MESSAGE_REGEX);
-
     const lines = raw.split(NEW_LINES);
     const messages: RawMessage[] = [];
 
@@ -34,6 +32,9 @@ export function splitLines(raw: string): void {
             [_, date, time, author, content] = match;
         }
 
+        if (author === "Messages and calls are end-to-end encrypted. Only people in this chat can read")
+            author = ":WhatsApp:";
+        
         const dateParts = date.split(/[-/.\s]/);
         messages.push({
             "date_0": parseInt(dateParts[0]),
@@ -84,6 +85,7 @@ function determineFormat(dates: Set<DateTriplet>): number[] {
     return formats[bestIndex];
 }
 
+
 function parseMessages(messages: RawMessage[]): void {
     const [dayIndex, monthIndex, yearIndex] = determineFormat(
         new Set<DateTriplet>(
@@ -109,6 +111,7 @@ function parseMessages(messages: RawMessage[]): void {
         let year = message[`date_${yearIndex}`];
         
         analyzeMessage(message, new Date(
+            // Some whatsapp exports have their year short (e.g. (20)26)
             year < 2000? year + 2000: year, 
             //@ts-ignore
             message[`date_${monthIndex}`] - 1, 
@@ -122,8 +125,6 @@ function parseMessages(messages: RawMessage[]): void {
 
     finalizeAnalysis(data);
 
-    console.log(data);
-
     const debug = document.getElementById("debug")!;
     debug.innerHTML = `
         Total messages: ${Object.values(data.mpa).reduce((a, b) => a + b, 0)}<br>
@@ -131,5 +132,15 @@ function parseMessages(messages: RawMessage[]): void {
         <br>
         Could not parse: <br>
         ${data.deb.join("<br>")}
-    `
+    `;
+
+    localStorage.setItem("data", JSON.stringify(data));
+    console.log(data.mpa, Object.values(data.mpa));
+
+    if (Object.values(data.mpa).length > 2)
+        // g(roup)
+        window.location.href = "/g";
+    else
+        // r(egular)
+        window.location.href = "/r";
 }
