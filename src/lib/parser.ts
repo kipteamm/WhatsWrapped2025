@@ -1,97 +1,104 @@
 import { analyzeMessage, finalizeAnalysis } from "./analyzer";
-
-const NEW_LINES = /(?:\r\n|\r|\n)/;
-const DATE_REGEX = /(\d{1,4}[-/.\s]\s?\d{1,2}[-/.\s]\s?\d{1,4})/;
-const TIME_REGEX = /((?:\d{1,2}[-.:\s]\d{1,2}(?:[-.:\s]\d{1,2})?)|(?:\d{1,2}[-.:\s]\d{1,2}[-.:\s]?\d{0,2}(?:AM|PM|am|pm)))/;
-const AUTHOR_REGEX = /(.+?)[:,]/;
-const MESSAGE_REGEX = /^[\u200e|\u200f]?\[?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s\]?[-:\s]?\s?/.source + AUTHOR_REGEX.source + /([^]*)$/m.source;
-const SYSTEM_REGEX = /^[\u200e|\u200f]?/.source + DATE_REGEX.source + /[,.]?\s\D*?/.source + TIME_REGEX.source + /\s[-:\s]?\s?([^]*)$/.source
+import { isAttachment } from "./parser/attachments";
+import { extractActions } from "./parser/classification";
+import { determineFormat, NBSP_SPACE, parseDateParts, parseTimeParts } from "./parser/datetime";
+import { isSystem } from "./parser/system";
 
 
-export function splitLines(raw: string): void {
-    const lines = raw.split(NEW_LINES);
+export interface ParseResult {
+    messages: RawMessage[];
+    unparsedLines: string[];
+}
+
+const LINE_SPLIT = /\r\n|\r|\n/;
+const BIDI_MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+const HEADER_PREFIX =
+    /^\[?(\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*(?:AM|PM|am|pm))?)\]?\s*[-–—]?\s*/;
+
+
+function cleanLine(raw: string): string {
+    return raw
+        .replace(/^\uFEFF/, "")
+        .replace(BIDI_MARKS, "")
+        .replace(NBSP_SPACE, " ")
+        .trim();
+}
+
+
+function extractRawMessages(raw: string): ParseResult {
+    const lines = raw.split(LINE_SPLIT);
     const messages: RawMessage[] = [];
+    const unparsedLines: string[] = [];
 
-    for (const line of lines) {
-        const match = line.match(MESSAGE_REGEX);
-        let _, date, time, author, content;
+    for (const rawLine of lines) {
+        const line = cleanLine(rawLine);
+        if (!line) continue;
 
-        if (!match) {
-            const systemMatch = line.match(SYSTEM_REGEX);
-            if (!systemMatch) {
-                const message = messages.pop()!;
-                message.content += "\n" + line;
-                
-                messages.push(message);
-                continue
+        const headerMatch = line.match(HEADER_PREFIX);
+        if (!headerMatch) {
+            const last = messages.at(-1);
+            if (!last) {
+                unparsedLines.push(line);
+                continue;
             }
-
-            [_, date, time, content] = systemMatch;
-            author = ":WhatsApp:";
-        } else {
-            [_, date, time, author, content] = match;
+            last.content = `${last.content}\n${line}`;
+            continue;
         }
 
-        if (author === "Messages and calls are end-to-end encrypted. Only people in this chat can read")
-            author = ":WhatsApp:";
-        
-        const dateParts = date.split(/[-/.\s]/);
+        const dateParts = parseDateParts(headerMatch[1]);
+        if (!dateParts) {
+            unparsedLines.push(line);
+            continue;
+        }
+
+        const timeParts = parseTimeParts(headerMatch[2]);
+        if (!timeParts) {
+            unparsedLines.push(line);
+            continue;
+        }
+
+        const rest = line.slice(headerMatch[0].length).trim();
+        const colonIdx = rest.indexOf(":");
+        const hasAuthor = colonIdx > 0 && colonIdx < 80 && !isSystem(rest);
+
+        if (!hasAuthor) {
+            messages.push({
+                dateParts,
+                time: timeParts,
+                author: ":WhatsApp:",
+                content: rest,
+                actions: [],
+                isSystem: true,
+            });
+            continue;
+        }
+
+        const author = rest.slice(0, colonIdx).trim();
+        const content = rest.slice(colonIdx + 1).trim();
+        const system = isSystem(content);
+        const attachment = isAttachment(rest);
+        const { actions, unparsedMarkers } = extractActions(content, system, attachment)
+
         messages.push({
-            "date_0": parseInt(dateParts[0]),
-            "date_1": parseInt(dateParts[1]),
-            "date_2": parseInt(dateParts[2]),
-            "time": time,
-            "author": author,
-            "content": content.trim()
+            dateParts,
+            time: timeParts,
+            author: system ? ":WhatsApp:" : author,
+            content,
+            actions,
+            isSystem: system,
         });
+
+        unparsedLines.push(...unparsedMarkers);
     }
 
-    parseMessages(messages);
+    return { messages, unparsedLines };
 }
 
 
-function determineFormat(dates: Set<DateTriplet>): number[] {
-    const formats = [
-        [0,1,2], [0,2,1],
-        [1,0,2], [1,2,0],
-        [2,0,1], [2,1,0]
-    ];
-
-    function isValid(day: number, month: number, year: number) {
-        if (month < 1 || month > 12) return false;
-        if (day < 1 || day > 31) return false;
-        if (year < 0) return false;
-        if (year < 100) return true;
-        if (year >= 1000) return true; 
-        return false;
-    }
-
-    const scores = formats.map(([d, m, y]) => {
-        let score = 0;
-        for (const date of dates) {
-            //@ts-ignore
-            const dd = date[`date_${d}`];
-            //@ts-ignore
-            const mm = date[`date_${m}`];
-            //@ts-ignore
-            const yy = date[`date_${y}`];
-            if (isValid(dd, mm, yy)) score++;
-        }
-        return score;
-    });
-
-    const maxScore = Math.max(...scores);
-    const bestIndex = scores.indexOf(maxScore);
-    return formats[bestIndex];
-}
-
-
-function parseMessages(messages: RawMessage[]): void {
-    const [dayIndex, monthIndex, yearIndex] = determineFormat(
-        new Set<DateTriplet>(
-            messages.map(({ date_0, date_1, date_2 }) => ({ date_0, date_1, date_2 }))
-        )
-    );
+export function parseMessages(raw: string): void {
+    const { messages, unparsedLines } = extractRawMessages(raw);
+    const [dayIndex, monthIndex, yearIndex] = determineFormat(messages);
 
     let data: Data = {
         mpa: {}, apa: {}, mla: {}, ppa: {}, ica: {}, wca: {}, lpa: {}, ahs: {}, ads: {}, hrs: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, 22: 0, 23: 0}, dys: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}, mts: {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, 
@@ -106,20 +113,19 @@ function parseMessages(messages: RawMessage[]): void {
     };
 
     for (const message of messages) {
-        const time = message.time.split(/[-.:\s]/);
-        //@ts-ignore
-        let year = message[`date_${yearIndex}`];
-        
+        const rawYear = message.dateParts[yearIndex];
+        // Some whatsapp exports have their year short (e.g. (20)26)
+        const year = rawYear < 2000 ? rawYear + 2000 : rawYear;
+        const month = message.dateParts[monthIndex] - 1;
+        const day = message.dateParts[dayIndex];
+
         analyzeMessage(message, new Date(
-            // Some whatsapp exports have their year short (e.g. (20)26)
-            year < 2000? year + 2000: year, 
-            //@ts-ignore
-            message[`date_${monthIndex}`] - 1, 
-            //@ts-ignore
-            message[`date_${dayIndex}`],
-            parseInt(time[0].trim()),
-            parseInt(time[1].trim()),
-            parseInt((time[2] || "0").trim()),
+            year,
+            month,
+            day, 
+            message.time[0],
+            message.time[1],
+            message.time[2],
         ), data);
     }
 
@@ -131,11 +137,15 @@ function parseMessages(messages: RawMessage[]): void {
         Streak: ${data.str[1]} <br>
         <br>
         Could not parse: <br>
+        ${unparsedLines.join("<br>")}
         ${data.deb.join("<br>")}
     `;
 
     localStorage.setItem("data", JSON.stringify(data));
     console.log(data.mpa, Object.values(data.mpa));
+    console.log(messages);
+
+    return;
 
     if (Object.values(data.mpa).length > 2)
         // g(roup)

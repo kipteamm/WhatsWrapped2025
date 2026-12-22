@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { splitLines } from "./parser";
+import { parseMessages } from "./parser";
 
 
 export async function parseInput(input: HTMLInputElement | null): Promise<void> {
@@ -15,7 +15,7 @@ export async function parseInput(input: HTMLInputElement | null): Promise<void> 
 
         if (fileType === "txt") {
             const reader = new FileReader();
-            reader.onload = event => splitLines(event.target!.result as string);
+            reader.onload = event => parseMessages(event.target!.result as string);
             reader.onerror = error => {
                 console.error("Error reading file:", error);
                 alert("Error reading .txt file.");

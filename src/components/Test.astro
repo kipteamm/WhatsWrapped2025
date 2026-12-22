@@ -12,5 +12,7 @@ Add select menu for years
 <script>
     import { parseInput } from "../lib/inputHandler";
 
-    document.getElementById("chat")!.addEventListener("input", (event: InputEvent) => parseInput(event.target as HTMLInputElement))
+    document.getElementById("chat")!.addEventListener("input", (event: InputEvent) => {
+        parseInput(event.target as HTMLInputElement)
+    })
 </script>

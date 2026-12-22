@@ -1,14 +1,18 @@
-interface DateTriplet {
-    date_0: number;
-    date_1: number;
-    date_2: number;
-};
+ interface AttachmentInfo {
+    kind: "image" | "video" | "audio" | "sticker" | "document" | "omitted" | "unknown";
+    fileName?: string;
+    isOmitted: boolean;
+}
 
 
-interface RawMessage extends DateTriplet {
-    time: string;
+interface RawMessage {
+    dateParts: [number, number, number];
+    time: [number, number, number];
     author: string;
     content: string;
+    //@ts-expect-error
+    actions: Actions[];
+    isSystem: boolean;
 }
 
 

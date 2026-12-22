@@ -1,8 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Test from '../components/Test.astro';
+import Picker from '../components/Picker.astro';
 ---
 
 <Layout>
 	<Test />
+	<Picker />
 </Layout>
+
+<script>
+  const picker = document.querySelector("[data-zodiac-picker]");
+  picker?.addEventListener("zodiac:change", (e) => {
+    const customEvent = e as CustomEvent<{ index: number; id: string }>;
+    console.log("Selected sign:", customEvent.detail);
+  });
+</script>
