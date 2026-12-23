@@ -1,18 +1,31 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Test from '../components/Test.astro';
-import Picker from '../components/Picker.astro';
+import Layout from "../layouts/Layout.astro";
+import Input from "../components/Input.astro";
+import Picker from "../components/Picker.astro";
 ---
 
 <Layout>
-	<Test />
-	<Picker />
+    <Input />
+    <Picker />
 </Layout>
 
 <script>
-  const picker = document.querySelector("[data-zodiac-picker]");
-  picker?.addEventListener("zodiac:change", (e) => {
-    const customEvent = e as CustomEvent<{ index: number; id: string }>;
-    console.log("Selected sign:", customEvent.detail);
-  });
+    import { InputHandler } from "../lib/inputHandler";
+
+    const handler = new InputHandler();
+    const pickerEl = document.getElementById("year-picker")!;
+
+    handler.onFinish = (report) => {
+        document.querySelectorAll<HTMLButtonElement>(".picker-item").forEach(elm => {
+            elm.disabled = !(
+                Object.hasOwn(report.byYear, elm.dataset.id!) || 
+                elm.dataset.id === "total"
+            );
+        });
+    };
+
+    pickerEl.addEventListener("year:change", (e) => {
+        const customEvent = e as CustomEvent<{ index: number; id: string }>;
+        console.log("Selected year:", customEvent.detail);
+    });
 </script>

@@ -1,428 +1,348 @@
 ---
-export interface ZodiacSign {
-  id: string;
-  name: string;
-  symbol: string;
-  dates: string;
+import "./Picker.css";
+
+export interface Option {
+    id: string;
+    name: string;
+    subtext: string;
 }
 
 interface Props {
-  signs?: ZodiacSign[];
-  initialIndex?: number;
-  soundEnabled?: boolean;
+    initialIndex?: number;
 }
 
-const DEFAULT_SIGNS: ZodiacSign[] = [
-  { id: "aries", name: "Aries", symbol: "♈", dates: "Mar 21 – Apr 19" },
-  { id: "taurus", name: "Taurus", symbol: "♉", dates: "Apr 20 – May 20" },
-  { id: "gemini", name: "Gemini", symbol: "♊", dates: "May 21 – Jun 20" },
-  { id: "cancer", name: "Cancer", symbol: "♋", dates: "Jun 21 – Jul 22" },
-  { id: "leo", name: "Leo", symbol: "♌", dates: "Jul 23 – Aug 22" },
-  { id: "virgo", name: "Virgo", symbol: "♍", dates: "Aug 23 – Sep 22" },
-  { id: "libra", name: "Libra", symbol: "♎", dates: "Sep 23 – Oct 22" },
-  { id: "scorpio", name: "Scorpio", symbol: "♏", dates: "Oct 23 – Nov 21" },
-  { id: "sagittarius", name: "Sagittarius", symbol: "♐", dates: "Nov 22 – Dec 21" },
-  { id: "capricorn", name: "Capricorn", symbol: "♑", dates: "Dec 22 – Jan 19" },
-  { id: "aquarius", name: "Aquarius", symbol: "♒", dates: "Jan 20 – Feb 18" },
-  { id: "pisces", name: "Pisces", symbol: "♓", dates: "Feb 19 – Mar 20" },
+const currentYear = new Date().getFullYear();
+// 2009 is WhatsApp release date
+const OPTIONS: Option[] = [
+    { id: "total", name: "All time", subtext: "subtext" },
+    ...Array.from({ length: Math.max(0, currentYear - 2009 + 1) }, (_, i) => {
+        const name = String(currentYear - i);
+        return { id: name, name, subtext: "subtext" };
+    }),
 ];
 
-const {
-  signs = DEFAULT_SIGNS,
-  initialIndex = 0,
-  soundEnabled = true,
-} = Astro.props;
+const initialIndex = Astro.props.initialIndex ?? 0;
 ---
 
 <section
-  class="zodiac-picker"
-  data-zodiac-picker
-  data-initial-index={initialIndex}
-  data-sound-enabled={soundEnabled ? "true" : "false"}
-  aria-label="Zodiac sign selector"
+    id="year-picker"
+    class="year-picker"
+    data-initial-index={initialIndex}
+    aria-label="Year selector"
 >
-  <div class="picker-viewport" data-viewport tabindex="0" role="listbox">
-    <div class="picker-track" data-track>
-      {signs.map((sign, index) => (
-        <button
-          type="button"
-          class="picker-item"
-          role="option"
-          aria-selected={index === initialIndex ? "true" : "false"}
-          data-index={index}
-          data-id={sign.id}
-        >
-          <span class="symbol" aria-hidden="true">{sign.symbol}</span>
-          <span class="name">{sign.name}</span>
-          <span class="dates">{sign.dates}</span>
-        </button>
-      ))}
+    <div class="picker-viewport" data-viewport tabindex="0" role="listbox">
+        <div class="picker-track" data-track>
+            {OPTIONS.map((option, index) => (
+                <button
+                    type="button"
+                    class="picker-item"
+                    role="option"
+                    disabled
+                    aria-selected={index === initialIndex ? "true" : "false"}
+                    data-index={index}
+                    data-id={option.id}
+                >
+                    <span class="name">{option.name}</span>
+                    <span class="subtext">{option.subtext}</span>
+                </button>
+            ))}
+        </div>
     </div>
-  </div>
-
-  <div class="picker-footer">
-    <span class="selected-readout" data-readout>
-      {signs[initialIndex]?.name}
-    </span>
-    <button type="button" class="sound-toggle" data-sound-toggle aria-pressed={soundEnabled}>
-      Tick sound: <span data-sound-label>{soundEnabled ? "On" : "Off"}</span>
-    </button>
-  </div>
 </section>
 
-<style>
-  .zodiac-picker {
-    --item-w: 132px;
-    --gap: 12px;
-    width: 100%;
-    max-width: 780px;
-    margin: 0 auto;
-    user-select: none;
-    -webkit-user-select: none;
-    color: #f4f6fb;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-
-  .picker-viewport {
-    position: relative;
-    overflow: hidden;
-    padding: 36px 0;
-    cursor: grab;
-    touch-action: pan-y;
-    outline: none;
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 14%,
-      black 86%,
-      transparent 100%
-    );
-  }
-
-  .picker-viewport.is-dragging {
-    cursor: grabbing;
-  }
-
-  .picker-track {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    will-change: transform;
-  }
-
-  .picker-item {
-    flex: 0 0 var(--item-w);
-    height: 148px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.04);
-    color: inherit;
-    cursor: pointer;
-    transform-origin: center center;
-    will-change: transform, opacity;
-    transition: border-color 180ms ease, background-color 180ms ease;
-  }
-
-  .picker-item[aria-selected="true"] {
-    border-color: rgba(147, 197, 253, 0.75);
-    background: rgba(59, 130, 246, 0.18);
-  }
-
-  .symbol {
-    font-size: 2rem;
-    line-height: 1;
-  }
-
-  .name {
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
-  .dates {
-    font-size: 0.72rem;
-    opacity: 0.72;
-  }
-
-  .picker-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 8px;
-    padding: 0 8px;
-    font-size: 0.875rem;
-  }
-
-  .sound-toggle {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.06);
-    color: inherit;
-    border-radius: 999px;
-    padding: 6px 12px;
-    cursor: pointer;
-  }
-</style>
-
 <script>
-  class TickSound {
-    private ctx: AudioContext | null = null;
-    public enabled: boolean;
+    import { TickSound } from "../lib/sound.ts";
 
-    constructor(enabled: boolean) {
-      this.enabled = enabled;
-    }
+    const root = document.getElementById("year-picker");
+    const viewport = root?.querySelector<HTMLElement>("[data-viewport]");
+    const track = root?.querySelector<HTMLElement>("[data-track]");
+    const items = track
+        ? Array.from(track.querySelectorAll<HTMLButtonElement>(".picker-item"))
+        : [];
 
-    public play(): void {
-      if (!this.enabled) return;
+    if (root && viewport && track && items.length > 0) {
+        const sound = new TickSound(root.dataset.soundEnabled !== "false");
+        const count = items.length;
+        const itemWidth = items[0].offsetWidth;
 
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
+        let activeIndex = Math.max(
+            0,
+            Math.min(count - 1, Number(root.dataset.initialIndex ?? 0)),
+        );
+        let step = 144;
+        let currentX = 0;
+        let targetX = 0;
+        let velocity = 0;
+        let isDragging = false;
+        let dragMoved = false;
+        let pointerId = -1;
+        let lastPointerX = 0;
+        let lastTime = 0;
+        let rafId = 0;
+        let enabledCache: number[] | null = null;
 
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx.state === "suspended") {
-        void this.ctx.resume();
-      }
+        // Keep an explicit mutation hook or observer-free invalidation if buttons are toggled dynamically
+        const getEnabledIndices = (): number[] => {
+            if (enabledCache) return enabledCache;
 
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+            const indices: number[] = [];
+            for (let i = 0; i < count; i++) {
+                if (!items[i].disabled) indices.push(i);
+            }
+            enabledCache = indices;
+            return indices;
+        };
 
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(920, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.022);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.03);
-    }
-  }
-
-  function initPicker(root: HTMLElement): void {
-    const viewport = root.querySelector<HTMLElement>("[data-viewport]");
-    const track = root.querySelector<HTMLElement>("[data-track]");
-    const items = Array.from(root.querySelectorAll<HTMLButtonElement>(".picker-item"));
-    const readout = root.querySelector<HTMLElement>("[data-readout]");
-    const soundBtn = root.querySelector<HTMLButtonElement>("[data-sound-toggle]");
-    const soundLabel = root.querySelector<HTMLElement>("[data-sound-label]");
-
-    if (!viewport || !track || items.length === 0) return;
-
-    const sound = new TickSound(root.dataset.soundEnabled !== "false");
-    let activeIndex = Math.max(0, Math.min(items.length - 1, Number(root.dataset.initialIndex ?? 0)));
-
-    let step = 144;
-    let currentX = 0;
-    let targetX = 0;
-    let velocity = 0;
-    let isDragging = false;
-    let dragMoved = false;
-    let pointerId = -1;
-    let lastPointerX = 0;
-    let lastTime = 0;
-    let rafId = 0;
-
-    const measure = (): void => {
-      const firstRect = items[0].getBoundingClientRect();
-      const secondRect = items[1]?.getBoundingClientRect();
-      step = secondRect ? secondRect.left - firstRect.left : firstRect.width + 12;
-    };
-
-    const clampTarget = (x: number): number => {
-      const minX = -(items.length - 1) * step;
-      return Math.max(minX, Math.min(0, x));
-    };
-
-    const centerOffset = (): number => viewport.clientWidth / 2 - items[0].offsetWidth / 2;
-
-    const setActiveIndex = (nextIndex: number, shouldTick: boolean): void => {
-      const bounded = Math.max(0, Math.min(items.length - 1, nextIndex));
-      if (bounded === activeIndex) return;
-
-      activeIndex = bounded;
-      items.forEach((el, idx) => {
-        el.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
-      });
-
-      if (readout) {
-        readout.textContent = items[activeIndex].querySelector(".name")?.textContent ?? "";
-      }
-
-      root.dispatchEvent(
-        new CustomEvent("zodiac:change", {
-          detail: { index: activeIndex, id: items[activeIndex].dataset.id },
-        })
-      );
-
-      if (shouldTick) {
-        sound.play();
-      }
-    };
-
-    const renderTransforms = (): void => {
-      const offset = centerOffset();
-      track.style.transform = `translate3d(${offset + currentX}px, 0, 0)`;
-
-      const focusPos = -currentX / step;
-
-      items.forEach((el, idx) => {
-        const dist = Math.abs(idx - focusPos);
-        const clamped = Math.min(dist, 2.5);
-        const scale = 1.26 - clamped * 0.14; // Focused item ~1.26x
-        const opacity = Math.max(0.35, 1 - clamped * 0.28);
-        const z = Math.round((3 - clamped) * 10);
-
-        el.style.transform = `scale(${scale.toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(z);
-      });
-    };
-
-    const snapToNearest = (): void => {
-      const nearest = Math.round(-targetX / step);
-      const bounded = Math.max(0, Math.min(items.length - 1, nearest));
-      targetX = -bounded * step;
-      setActiveIndex(bounded, true);
-    };
-
-    const tick = (): void => {
-      if (!isDragging) {
-        if (Math.abs(velocity) > 0.08) {
-          targetX = clampTarget(targetX + velocity * 16);
-          velocity *= 0.9;
-
-          const nearest = Math.round(-targetX / step);
-          setActiveIndex(nearest, true);
-        } else {
-          velocity = 0;
-          const nearest = Math.round(-targetX / step);
-          const snappedX = -nearest * step;
-          targetX += (snappedX - targetX) * 0.22;
-          setActiveIndex(nearest, false);
+        const enabledObserver = new MutationObserver(() => {
+            enabledCache = null;
+        });
+        for (const btn of items) {
+            enabledObserver.observe(btn, {
+                attributes: true,
+                attributeFilter: ["disabled"],
+            });
         }
-      }
 
-      currentX += (targetX - currentX) * 0.24;
-      renderTransforms();
+        const clampIndex = (index: number): number =>
+            Math.max(0, Math.min(count - 1, index));
 
-      rafId = requestAnimationFrame(tick);
-    };
+        const clampTarget = (x: number): number => {
+            const minX = -(count - 1) * step;
+            return Math.max(minX, Math.min(0, x));
+        };
 
-    viewport.addEventListener("pointerdown", (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      isDragging = true;
-      dragMoved = false;
-      pointerId = e.pointerId;
-      lastPointerX = e.clientX;
-      lastTime = performance.now();
-      velocity = 0;
-      viewport.setPointerCapture(pointerId);
-      viewport.classList.add("is-dragging");
-    });
+        const measure = (): void => {
+            const firstRect = items[0].getBoundingClientRect();
+            const secondRect = items[1]?.getBoundingClientRect();
+            const measured = secondRect
+                ? secondRect.left - firstRect.left
+                : firstRect.width + 12;
+            step = Number.isFinite(measured) && measured > 0 ? measured : 144;
+        };
 
-    viewport.addEventListener("pointermove", (e: PointerEvent) => {
-      if (!isDragging || e.pointerId !== pointerId) return;
-      const now = performance.now();
-      const dx = e.clientX - lastPointerX;
-      const dt = Math.max(1, now - lastTime);
+        const findNearestEnabledIndex = (candidate: number): number => {
+            const enabled = getEnabledIndices();
+            if (enabled.length === 0) return clampIndex(candidate);
 
-      if (Math.abs(dx) > 3) dragMoved = true;
+            let best = enabled[0];
+            let bestDist = Math.abs(best - candidate);
 
-      targetX = clampTarget(targetX + dx);
-      velocity = dx / dt;
+            for (let i = 1; i < enabled.length; i++) {
+                const idx = enabled[i];
+                const dist = Math.abs(idx - candidate);
+                if (dist < bestDist) {
+                    best = idx;
+                    bestDist = dist;
+                }
+            }
+            return best;
+        };
 
-      const nearest = Math.round(-targetX / step);
-      setActiveIndex(nearest, true);
+        const findStepEnabledIndex = (from: number, dir: -1 | 1): number => {
+            const enabled = getEnabledIndices();
+            if (enabled.length === 0) return from;
 
-      lastPointerX = e.clientX;
-      lastTime = now;
-    });
+            if (dir === 1) {
+                for (const idx of enabled) {
+                    if (idx > from) return idx;
+                }
+                return from;
+            }
 
-    const endDrag = (e: PointerEvent): void => {
-      if (!isDragging || e.pointerId !== pointerId) return;
-      isDragging = false;
-      viewport.classList.remove("is-dragging");
-      if (viewport.hasPointerCapture(pointerId)) {
-        viewport.releasePointerCapture(pointerId);
-      }
-      snapToNearest();
-    };
+            for (let i = enabled.length - 1; i >= 0; i--) {
+                if (enabled[i] < from) return enabled[i];
+            }
+            return from;
+        };
 
-    viewport.addEventListener("pointerup", endDrag);
-    viewport.addEventListener("pointercancel", endDrag);
+        const setActiveIndex = (nextIndex: number, shouldTick: boolean): void => {
+            if (!Number.isFinite(nextIndex)) return;
 
-    viewport.addEventListener(
-      "wheel",
-      (e: WheelEvent) => {
-        e.preventDefault();
-        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        targetX = clampTarget(targetX - delta * 0.85);
-        const nearest = Math.round(-targetX / step);
-        setActiveIndex(nearest, true);
-      },
-      { passive: false }
-    );
+            const bounded = clampIndex(nextIndex);
+            if (bounded === activeIndex) return;
 
-    viewport.addEventListener("keydown", (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        const next = Math.min(items.length - 1, activeIndex + 1);
-        targetX = -next * step;
-        setActiveIndex(next, true);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        const prev = Math.max(0, activeIndex - 1);
-        targetX = -prev * step;
-        setActiveIndex(prev, true);
-      }
-    });
+            // Never promote a disabled item to active when enabled items exist
+            const enabled = getEnabledIndices();
+            if (enabled.length > 0 && items[bounded].disabled) return;
 
-    items.forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        if (dragMoved) return;
-        targetX = -idx * step;
-        velocity = 0;
-        setActiveIndex(idx, true);
-      });
-    });
+            items[activeIndex].setAttribute("aria-selected", "false");
+            activeIndex = bounded;
+            items[activeIndex].setAttribute("aria-selected", "true");
 
-    soundBtn?.addEventListener("click", () => {
-      sound.enabled = !sound.enabled;
-      soundBtn.setAttribute("aria-pressed", String(sound.enabled));
-      if (soundLabel) soundLabel.textContent = sound.enabled ? "On" : "Off";
-      if (sound.enabled) sound.play();
-    });
+            root.dispatchEvent(
+                new CustomEvent("year:change", {
+                    detail: {
+                        index: activeIndex,
+                        id: items[activeIndex].dataset.id,
+                    },
+                }),
+            );
 
-    const ro = new ResizeObserver(() => {
-      measure();
-      currentX = -activeIndex * step;
-      targetX = currentX;
-      renderTransforms();
-    });
-    ro.observe(viewport);
+            if (shouldTick) {
+                sound.play();
+            }
+        };
 
-    measure();
-    currentX = -activeIndex * step;
-    targetX = currentX;
-    renderTransforms();
-    rafId = requestAnimationFrame(tick);
+        const updateSelectionFromPosition = (x: number, shouldTick: boolean): void => {
+            const nearest = Math.round(-x / step);
+            const targetIdx = findNearestEnabledIndex(nearest);
+            setActiveIndex(targetIdx, shouldTick);
+        };
 
-    window.addEventListener("astro:before-swap", () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-    }, { once: true });
-  }
+        const renderTransforms = (): void => {
+            const offset = viewport.clientWidth * 0.5 - itemWidth * 0.5;
+            track.style.transform = `translate3d(${offset + currentX}px, 0, 0)`;
 
-  document.querySelectorAll<HTMLElement>("[data-zodiac-picker]").forEach(initPicker);
+            const focusPos = -currentX / step;
+
+            for (let idx = 0; idx < count; idx++) {
+                const el = items[idx];
+                const dist = Math.abs(idx - focusPos);
+                const clamped = dist < 2.5 ? dist : 2.5;
+                const scale = 1.26 - clamped * 0.14;
+                const opacity = Math.max(0.35, 1 - clamped * 0.28);
+                const z = Math.round((3 - clamped) * 10);
+
+                el.style.transform = `scale(${scale.toFixed(3)})`;
+                el.style.opacity = opacity.toFixed(3);
+                el.style.zIndex = String(z);
+            }
+        };
+
+        const snapToNearest = (): void => {
+            const bounded = findNearestEnabledIndex(Math.round(-targetX / step));
+            targetX = -bounded * step;
+            setActiveIndex(bounded, true);
+        };
+
+        const tick = (): void => {
+            if (!isDragging) {
+                if (Math.abs(velocity) > 0.08) {
+                    targetX = clampTarget(targetX + velocity * 16);
+                    velocity *= 0.9;
+                    updateSelectionFromPosition(targetX, true);
+                } else {
+                    velocity = 0;
+                    const nearest = findNearestEnabledIndex(
+                        Math.round(-targetX / step),
+                    );
+                    const snappedX = -nearest * step;
+                    targetX += (snappedX - targetX) * 0.22;
+                    setActiveIndex(nearest, false);
+                }
+            }
+
+            currentX += (targetX - currentX) * 0.24;
+            renderTransforms();
+
+            rafId = requestAnimationFrame(tick);
+        };
+
+        const endDrag = (e: PointerEvent): void => {
+            if (!isDragging || e.pointerId !== pointerId) return;
+            isDragging = false;
+            viewport.classList.remove("is-dragging");
+            if (viewport.hasPointerCapture(pointerId)) {
+                viewport.releasePointerCapture(pointerId);
+            }
+            snapToNearest();
+        };
+
+        viewport.addEventListener("pointerdown", (e: PointerEvent) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            isDragging = true;
+            dragMoved = false;
+            pointerId = e.pointerId;
+            lastPointerX = e.clientX;
+            lastTime = performance.now();
+            velocity = 0;
+            viewport.setPointerCapture(pointerId);
+            viewport.classList.add("is-dragging");
+        });
+
+        viewport.addEventListener("pointermove", (e: PointerEvent) => {
+            if (!isDragging || e.pointerId !== pointerId) return;
+
+            const now = performance.now();
+            const dx = e.clientX - lastPointerX;
+            const dt = Math.max(1, now - lastTime);
+
+            if (Math.abs(dx) > 3) dragMoved = true;
+
+            targetX = clampTarget(targetX + dx);
+            velocity = dx / dt;
+
+            updateSelectionFromPosition(targetX, true);
+
+            lastPointerX = e.clientX;
+            lastTime = now;
+        });
+
+        viewport.addEventListener("pointerup", endDrag);
+        viewport.addEventListener("pointercancel", endDrag);
+
+        viewport.addEventListener(
+            "wheel",
+            (e: WheelEvent) => {
+                e.preventDefault();
+                const delta =
+                    Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                        ? e.deltaX
+                        : e.deltaY;
+                targetX = clampTarget(targetX - delta * 0.85);
+                updateSelectionFromPosition(targetX, true);
+            },
+            { passive: false },
+        );
+
+        viewport.addEventListener("keydown", (e: KeyboardEvent) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+
+            const dir: -1 | 1 = e.key === "ArrowRight" ? 1 : -1;
+            const next = findStepEnabledIndex(activeIndex, dir);
+            targetX = -next * step;
+            velocity = 0;
+            setActiveIndex(next, true);
+        });
+
+        track.addEventListener("click", (e: MouseEvent) => {
+            if (dragMoved) return;
+            const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+                ".picker-item",
+            );
+            if (!btn || btn.disabled) return;
+
+            const idx = Number(btn.dataset.index);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= count) return;
+
+            targetX = -idx * step;
+            velocity = 0;
+            setActiveIndex(idx, true);
+        });
+
+        const ro = new ResizeObserver(() => {
+            measure();
+            currentX = -activeIndex * step;
+            targetX = currentX;
+            renderTransforms();
+        });
+        ro.observe(viewport);
+
+        measure();
+        currentX = -activeIndex * step;
+        targetX = currentX;
+        renderTransforms();
+        rafId = requestAnimationFrame(tick);
+
+        window.addEventListener(
+            "astro:before-swap",
+            () => {
+                cancelAnimationFrame(rafId);
+                ro.disconnect();
+                enabledObserver.disconnect();
+            },
+            { once: true },
+        );
+    }
 </script>
