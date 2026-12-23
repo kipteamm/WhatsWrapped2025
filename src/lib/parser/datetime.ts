@@ -1,3 +1,6 @@
+import type { RawMessage } from "../types";
+
+
 export const NBSP_SPACE = /[\u00a0\u202f]/g;
 
 

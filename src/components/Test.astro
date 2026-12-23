@@ -1,6 +1,6 @@
 <div id="progress-bar"><div class="progress" id="progress"></div></div>
 <label for="chat" id="label"><h2>Click to upload .txt or .zip</h2></label>
-<input type="file" id="chat" accept=".txt,.zip">
+<input type="file" id="input" accept=".txt,.zip">
 
 Add select menu for years
 
@@ -10,9 +10,25 @@ Add select menu for years
 </div>
 
 <script>
-    import { parseInput } from "../lib/inputHandler";
+    import { InputHandler } from "../lib/inputHandler";
 
-    document.getElementById("chat")!.addEventListener("input", (event: InputEvent) => {
-        parseInput(event.target as HTMLInputElement)
-    })
+    const handler = new InputHandler();
+    handler.onFinish = (report) => {
+        const debug = document.getElementById("debug");
+        if (debug) {
+            const totalMessages = Object.values(report.total.messagesPerAuthor).reduce(
+                (sum, n) => sum + n,
+                0,
+            );
+            debug.innerHTML = [
+                `Total messages: ${totalMessages}`,
+                `Years: ${Object.keys(report.byYear).join(", ")}`,
+                `Streak: ${report.total.streak.count}`,
+                `Could not parse:<br>${report.unparsedLines.join("<br>")}`,
+            ].join("<br>");
+        }
+
+        const participantCount = Object.keys(report.total.messagesPerAuthor).length;
+        // window.location.href = participantCount > 2 ? "/g" : "/r";
+    }
 </script>

@@ -1,4 +1,4 @@
-import { Actions } from "../actions";
+import { Actions } from "../types";
 
 const MEDIA_MARKERS = ["omitted", "ausgeschlossen", "media not included", "file attached", "datei angehängt"];
 const EDIT_MARKERS = ["edited", "bearbeitet"];

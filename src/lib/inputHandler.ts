@@ -1,47 +1,75 @@
-import JSZip from 'jszip';
-import { parseMessages } from "./parser";
+import JSZip from "jszip";
+import { ChatParser } from "./parser/engine";
+import type { AnalysisReport } from "./types";
+import { ChatAnalyser } from "./analyser/engine";
 
 
-export async function parseInput(input: HTMLInputElement | null): Promise<void> {
-    if (!input) return;
+export class InputHandler {
 
-    const label = document.getElementById("label")!;
-    label.classList.add("loading");
-    label.innerHTML = "Loading...";
+    private readonly parser: ChatParser
+    private readonly analyser: ChatAnalyser;
 
-    try {
-        const file = input.files![0]!;
-        const fileType = file.name.split('.').pop()!.toLowerCase();
+    private readonly input: HTMLInputElement;
+    private readonly label: HTMLElement;
 
-        if (fileType === "txt") {
-            const reader = new FileReader();
-            reader.onload = event => parseMessages(event.target!.result as string);
-            reader.onerror = error => {
-                console.error("Error reading file:", error);
-                alert("Error reading .txt file.");
-            };
-            reader.readAsText(file);
-            return;
-        } 
+    public onFinish: (report: AnalysisReport) => void = () => console.log("Finished, handler not set.");
+
+    constructor() {
+        this.parser = new ChatParser();
+        this.analyser = new ChatAnalyser();
         
-        if (fileType === "zip") {
-            const zip = new JSZip();
-            await zip.loadAsync(file);
+        this.input = document.getElementById("input") as HTMLInputElement;
+        this.input.addEventListener("input", (ev) => this.handleInput())
 
-            // Find the first .txt file in the zip
-            const txtFiles = Object.keys(zip.files).filter(path => path.endsWith('.txt'));
-            if (txtFiles.length === 0) throw new Error("No .txt file found in the .zip archive.");
-            
-            const txtFile = zip.file(txtFiles[0]);
-            if (!txtFile) throw new Error("Could not access .txt file in the archive.");
+        this.label = document.getElementById("label")!;
+    }
 
-            const txtContent = await txtFile.async("text");
-            splitLines(txtContent);
-            return;
-        } 
+    async handleInput(): Promise<void> {        
+        if (this.input.files?.length === 0) return;
+
+        this.label.classList.add("loading");
+        this.label.textContent = "Loading...";
+
+        try {
+            const file = this.input.files?.item(0);
+            if (!file) return;
+
+            const text = await this.readExportText(file);
+            const { messages, unparsedLines } = this.parser.parse(text);
+            const report = this.analyser.analyse(messages);
+
+            console.warn(unparsedLines);
+            report.unparsedLines = unparsedLines;
+
+            localStorage.setItem("report", JSON.stringify(report));
+            this.onFinish(report);
+
+        } catch (error) {
+            alert(`Invalid chat export. ${(error as Error).message}`);
+        } finally {
+            this.label.classList.remove("loading");
+        }
+    }
+
+    private async readExportText(file: File): Promise<string> {
+        const ext = file.name.split(".").pop()?.toLowerCase();
+
+        if (ext === "txt") 
+            return file.text();
+
+        if (ext !== "zip")
+            throw new Error("Unsupported file type. Please upload a .txt or .zip file.");
+
+        const zip = await JSZip.loadAsync(file);
         
-        throw new Error("Unsupported file type. Please upload a .txt or .zip file.");
-    } catch (error) {
-        alert("Invalid chat export. " + (error as Error).message);
+        const txtPath = Object.keys(zip.files).find((path) => path.endsWith(".txt"));
+        if (!txtPath) 
+            throw new Error("No .txt file found in the .zip archive.");
+
+        const entry = zip.file(txtPath);
+        if (!entry) 
+            throw new Error("Could not access .txt file in the archive.");
+        
+        return entry.async("text");
     }
 }

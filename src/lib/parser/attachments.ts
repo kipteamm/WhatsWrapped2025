@@ -7,6 +7,7 @@ const OMITTED_PHRASES = [
     /\b\d+\s+(?:pagina(?:'?s)?|pages?|bytes?|kb|mb|gb)\b/i,
 ];
 
+
 export function isAttachment(content: string): boolean {
     const trimmed = content.trim();
     const isOmitted = OMITTED_PHRASES.some((re) => re.test(trimmed));
